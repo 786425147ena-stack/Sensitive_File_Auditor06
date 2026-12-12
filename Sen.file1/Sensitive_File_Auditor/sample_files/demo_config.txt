@@ -1,0 +1,8 @@
+# بيانات تجريبية فقط
+username = "demo_user"
+password = "DemoPass_12345"
+api_key = "DEMO_API_KEY_123456789"
+access_token = "DEMO_ACCESS_TOKEN_123456789"
+contact_email = "student@example.com"
+phone = "+962790123456"
+server_ip = "192.168.1.10"

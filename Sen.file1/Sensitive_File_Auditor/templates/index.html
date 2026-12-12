@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+
+<html lang="en" dir="ltr">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sensitive File Auditor</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+    <main class="shell">
+
+        <header class="topbar">
+
+            <a class="brand" href="/">
+
+                <span class="brand-icon">⌁</span>
+
+                <span><b>SENSITIVE FILE</b><small>AUDITOR</small></span>
+
+            </a>
+
+            <span class="local-pill">● LOCAL SCAN</span>
+
+        </header>
+
+        <section class="hero">
+
+            <div class="eyebrow">CYBERSECURITY • FILE INSPECTION</div>
+
+            <h1>Find sensitive data<br><em>before it gets exposed.</em></h1>
+
+            <p>Upload your files to detect passwords, API keys, tokens, email addresses, phone numbers and other potentially sensitive information.</p>
+
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="flash {{ category }}">{{ message }}</div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+        <section class="upload-card">
+
+            <div class="card-heading">
+
+                <h2>01 — Upload Your Files</h2>
+
+                <span class="file-limit">Maximum 5 MB per file</span>
+
+            </div>
+
+            <form method="POST" enctype="multipart/form-data">
+
+                <label class="dropzone" for="files">
+
+                    <span class="upload-icon">↑</span>
+
+                    <strong>Drag and drop your files here</strong>
+
+                    <span>Or click to browse files</span>
+
+                    <small id="file-names">No files selected</small>
+
+                    <input type="file" id="files" name="files" multiple required>
+
+                </label>
+
+                <div class="supported">
+
+                    Supported formats: {{ supported }}
+
+                </div>
+
+                <button class="scan-button" type="submit">
+
+                    ⌕ Start Scan →
+
+                </button>
+
+            </form>
+
+            <p class="privacy-note">
+
+                Files are scanned locally through your application.
+
+            </p>
+
+        </section>
+
+        {% if summary %}
+
+        <section class="results-section">
+
+            <div class="results-title">
+
+                <h2>02 — Scan Results</h2>
+
+                <a class="download" href="{{ url_for('download_report') }}">
+
+                    Download CSV ↓
+
+                </a>
+
+            </div>
+
+            <div class="stats">
+
+                <div class="stat">
+
+                    <small>Files Scanned</small>
+
+                    <strong>{{ summary.files }}</strong>
+
+                </div>
+
+                <div class="stat">
+
+                    <small>Total Findings</small>
+
+                    <strong>{{ summary.findings }}</strong>
+
+                </div>
+
+                <div class="stat high">
+
+                    <small>High Severity</small>
+
+                    <strong>{{ summary.high }}</strong>
+
+                </div>
+
+                <div class="stat medium">
+
+                    <small>Medium Severity</small>
+
+                    <strong>{{ summary.medium }}</strong>
+
+                </div>
+
+                <div class="stat low">
+
+                    <small>Low Severity</small>
+
+                    <strong>{{ summary.low }}</strong>
+
+                </div>
+
+            </div>
+
+            {% if results %}
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Finding Type</th>
+
+                            <th>Detected Value</th>
+
+                            <th>File</th>
+
+                            <th>Line</th>
+
+                            <th>Severity</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in results %}
+
+                        <tr>
+
+                            <td>{{ item.type }}</td>
+
+                            <td><code>{{ item.value }}</code></td>
+
+                            <td>{{ item.file }}</td>
+
+                            <td>{{ item.line }}</td>
+
+                            <td>
+
+                                <span class="severity {{ item.severity|lower }}">
+
+                                    {{ item.severity }}
+
+                                </span>
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p class="result-warning">
+
+                Findings are pattern-based and should be manually reviewed.
+
+            </p>
+
+            {% else %}
+
+            <div class="empty">
+
+                <b>No matches found</b>
+
+                <p>This does not guarantee that files contain no sensitive information.</p>
+
+            </div>
+
+            {% endif %}
+
+        </section>
+
+        {% endif %}
+
+        <footer>
+
+            <span>SENSITIVE FILE AUDITOR</span>
+
+            <span>Cybersecurity Project</span>
+
+        </footer>
+
+    </main>
+
+    <script>
+
+        const input = document.getElementById('files');
+
+        const names = document.getElementById('file-names');
+
+        input.addEventListener('change', () => {
+
+            names.textContent = input.files.length
+
+                ? [...input.files].map(file => file.name).join(' • ')
+
+                : 'No files selected';
+
+        });
+
+    </script>
+
+</body>
+
+</html>
